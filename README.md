@@ -18,10 +18,46 @@ Horizon ecosystem.
 - [x] Compression (zlib, configurable threshold)
 - [x] Encryption (AES/CFB8 with X25519/HKDF key schedule for 26.4+)
 - [x] Bidirectional packet relay between client and backend
-- [ ] Server switching (move players between backends without reconnecting)
-- [ ] Plugin API
+- [x] **KeepAlive** — active keepalives with timeout detection, backend keepalive interception during switches
+- [x] **Server switching** — respawn-based (Velocity-style), moves players between backends without reconnecting
+- [x] **Plugin API** — compile-time Rust plugins with events (login, join, leave, switch, chat, command, packet)
+- [ ] Horizon native hand-over (`[transfer]` control endpoint) for zero-flash switches
+- [ ] Velocity (Java) plugin compatibility layer via JVM sidecar
 - [ ] Legacy/Bungeeguard forwarding modes
 - [ ] Protocol 777 (26.3) login — currently targets 779 (26.4.1)
+
+## Plugin API
+
+Plugins are Rust code compiled into the proxy. Implement the `Plugin` trait and register
+at startup:
+
+```rust
+use horizon_proxy::plugin::{Plugin, PluginContext, LoginEvent, EventResult};
+
+struct MyPlugin;
+
+impl Plugin for MyPlugin {
+    fn name(&self) -> &str { "my_plugin" }
+
+    fn on_login(&self, _ctx: &PluginContext, event: &mut LoginEvent) -> EventResult {
+        if event.name == "BadPlayer" {
+            event.deny("You are banned");
+            return EventResult::Deny;
+        }
+        EventResult::Pass
+    }
+}
+```
+
+Available events: `on_login`, `on_player_join`, `on_player_leave`, `on_server_switch`,
+`on_server_switched`, `on_chat`, `on_command`, `on_packet`.
+
+### Velocity (Java) plugin compatibility — planned
+
+A future JVM sidecar process would load Velocity plugins and bridge their events to this
+Rust API over IPC. The plugin event system is designed with this in mind: each event maps
+to a Velocity equivalent ( `LoginEvent` → `PreLoginEvent`, `ServerSwitchEvent` →
+`ServerPreConnectEvent`, etc.).
 
 ## Protocol support
 
@@ -59,6 +95,9 @@ compression_threshold = 256     # -1 to disable
 compression_level = -1          # -1 for zlib default
 forwarding_secret_file = "forwarding.secret"
 try_servers = ["lobby"]
+keepalive_interval_secs = 15    # seconds between keepalive packets
+keepalive_timeout_secs = 30     # seconds before a dead connection is dropped
+plugins = []                    # plugin names to load
 
 [[servers]]
 name = "lobby"
@@ -77,14 +116,17 @@ src/
 ├── proxy.rs      — connection accept, handshake dispatch, login orchestration
 ├── config.rs     — proxy.toml parsing, forwarding secret management
 ├── wire.rs       — VarInt/VarLong/strings/UUID wire format primitives
-├── proto.rs      — packet IDs for protocol 779 (26.4.1)
+├── proto.rs      — packet IDs for protocol 779 (26.4.1): handshake, status, login, config, play
 ├── crypto.rs     — AES/CFB8, X25519, HKDF-SHA256, HMAC-SHA256, Java LegacyRandom
 ├── conn.rs       — frame encoding/decoding, compression, encryption (split read/write state)
 ├── login.rs      — client-facing login: handshake, key exchange, login success
 ├── backend.rs    — backend connection + Velocity modern forwarding handshake
 ├── forwarding.rs — Velocity modern forwarding encode/sign (velocity:player_info)
 ├── status.rs     — server list ping
-└── session.rs    — bidirectional packet relay between client and backend
+├── session.rs    — bidirectional packet relay + keepalive + switch handling + plugin events
+├── keepalive.rs  — active keepalive tracker, timeout detection, payload encode/parse
+├── switch.rs     — respawn-based server switching
+└── plugin.rs     — plugin API: trait, events, PluginManager, built-in plugins
 ```
 
 ### Velocity modern forwarding
