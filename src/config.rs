@@ -46,6 +46,18 @@ pub struct Config {
     /// Whether to enforce that connecting clients use a supported protocol version.
     #[serde(default = "default_true")]
     pub enforce_protocol: bool,
+
+    /// Seconds between keepalive packets sent to clients and backends.
+    #[serde(default = "default_keepalive_interval")]
+    pub keepalive_interval_secs: u64,
+
+    /// Seconds without a keepalive response before a connection is considered dead.
+    #[serde(default = "default_keepalive_timeout")]
+    pub keepalive_timeout_secs: u64,
+
+    /// Names of plugins to load (future: dynamic plugin loading).
+    #[serde(default)]
+    pub plugins: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -75,6 +87,12 @@ fn default_forwarding_secret_file() -> String {
 fn default_true() -> bool {
     true
 }
+fn default_keepalive_interval() -> u64 {
+    15
+}
+fn default_keepalive_timeout() -> u64 {
+    30
+}
 
 impl Default for Config {
     fn default() -> Self {
@@ -92,6 +110,9 @@ impl Default for Config {
             }],
             try_servers: vec!["lobby".into()],
             enforce_protocol: true,
+            keepalive_interval_secs: 15,
+            keepalive_timeout_secs: 30,
+            plugins: vec![],
         }
     }
 }

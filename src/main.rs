@@ -9,11 +9,14 @@ mod config;
 mod conn;
 mod crypto;
 mod forwarding;
+mod keepalive;
 mod login;
+mod plugin;
 mod proto;
 mod proxy;
 mod session;
 mod status;
+mod switch;
 mod wire;
 
 use std::path::PathBuf;

@@ -84,6 +84,47 @@ pub mod configuration {
     }
 }
 
+pub mod play {
+    pub mod clientbound {
+        pub const BUNDLE_DELIMITER: i32 = 0;
+        pub const COMMAND_SUGGESTIONS: i32 = 16;
+        pub const COMMANDS: i32 = 17;
+        pub const CUSTOM_PAYLOAD: i32 = 25;
+        pub const DISCONNECT: i32 = 33;
+        pub const DISGUISED_CHAT: i32 = 34;
+        pub const KEEP_ALIVE: i32 = 46;
+        pub const LOGIN: i32 = 51;
+        pub const PING: i32 = 63;
+        pub const PONG_RESPONSE: i32 = 64;
+        pub const PLAYER_CHAT: i32 = 67;
+        pub const PLAYER_INFO_UPDATE: i32 = 72;
+        pub const PLAYER_POSITION: i32 = 74;
+        pub const RESPAWN: i32 = 85;
+        pub const SYSTEM_CHAT: i32 = 125;
+    }
+    pub mod serverbound {
+        pub const ACCEPT_TELEPORTATION: i32 = 0;
+        pub const CHAT_ACK: i32 = 6;
+        pub const CHAT_COMMAND: i32 = 7;
+        pub const CHAT_COMMAND_SIGNED: i32 = 8;
+        pub const CHAT: i32 = 9;
+        pub const CHAT_SESSION_UPDATE: i32 = 10;
+        pub const CLIENT_COMMAND: i32 = 12;
+        pub const CLIENT_INFORMATION: i32 = 14;
+        pub const COMMAND_SUGGESTION: i32 = 15;
+        pub const CUSTOM_PAYLOAD: i32 = 22;
+        pub const KEEP_ALIVE: i32 = 28;
+        pub const MOVE_PLAYER_POS: i32 = 30;
+        pub const MOVE_PLAYER_POS_ROT: i32 = 31;
+        pub const MOVE_PLAYER_ROT: i32 = 32;
+        pub const MOVE_PLAYER_STATUS_ONLY: i32 = 33;
+        pub const PLAYER_COMMAND: i32 = 42;
+        pub const PLAYER_INPUT: i32 = 43;
+        pub const PONG: i32 = 45;
+        pub const TELEPORT_TO_ENTITY: i32 = 64;
+    }
+}
+
 /// Handshake intent values.
 pub mod intent {
     pub const STATUS: i32 = 1;
